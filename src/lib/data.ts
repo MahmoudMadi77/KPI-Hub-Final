@@ -43,7 +43,7 @@ export let kpis: KPI[] = [
     creatorId: 'user-admin',
     assignedTo: ['user-1'],
     reportTemplateUrl: '/templates/q1_research_template.docx',
-    status: 'Submitted',
+    status: 'Feedback Provided',
     reports: [
       {
         id: 'report-1-1',

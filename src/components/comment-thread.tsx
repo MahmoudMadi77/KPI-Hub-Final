@@ -21,7 +21,7 @@ interface CommentThreadProps {
 export function CommentThread({ report, onReportUpdate }: CommentThreadProps) {
   const { user } = useAuth();
   const [newComment, setNewComment] = useState("");
-  const [isSubmitting, setIsSubmitting] =useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuggesting, setIsSuggesting] = useState(false);
   const { toast } = useToast();
 

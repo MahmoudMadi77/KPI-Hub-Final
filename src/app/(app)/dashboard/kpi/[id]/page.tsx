@@ -15,7 +15,7 @@ export default function KpiPage({ params }: { params: { id: string } }) {
   return (
     <div className="container mx-auto p-4 md:p-6 lg:p-8">
         <div className="mb-6">
-            <Link href="/dashboard" passHref>
+            <Link href="/dashboard">
                 <Button variant="outline" size="sm">
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to Dashboard

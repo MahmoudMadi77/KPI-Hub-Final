@@ -23,10 +23,16 @@ export function KpiDetailsClient({ initialKpi }: KpiDetailsClientProps) {
   const handleReportUpdate = (updatedReport: Report) => {
     setKpi(prevKpi => {
         const otherReports = prevKpi.reports.filter(r => r.userId !== user?.id);
+        const newStatus = updatedReport.comments.length > (userReport?.comments.length || 0) && user?.role !== 'admin'
+            ? prevKpi.status // if user adds comment, status doesn't change
+            : 'Submitted'; 
+
+        const finalStatus = user?.role === 'admin' ? 'Feedback Provided' : newStatus;
+
         return {
             ...prevKpi,
             reports: [...otherReports, updatedReport],
-            status: 'Submitted',
+            status: finalStatus,
         }
     });
   }
