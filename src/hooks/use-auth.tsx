@@ -10,6 +10,7 @@ interface AuthContextType {
   logout: () => void;
   users: User[];
   addUser: (user: Omit<User, 'id'>) => void;
+  updateUser: (userId: string, updates: Partial<Omit<User, 'id' | 'email' | 'password' | 'role'>>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -38,8 +39,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const userWithId = { ...newUser, id: `user-${Date.now()}` };
     setUsers(prevUsers => [...prevUsers, userWithId]);
   };
+  
+  const updateUser = (userId: string, updates: Partial<Omit<User, 'id' | 'email' | 'password' | 'role'>>) => {
+    // Update the master list of users
+    setUsers(prevUsers => 
+      prevUsers.map(u => u.id === userId ? { ...u, ...updates } : u)
+    );
+    // If the updated user is the currently logged-in user, update the user state as well
+    if (user && user.id === userId) {
+      setUser(prevUser => prevUser ? { ...prevUser, ...updates } : null);
+    }
+  };
 
-  const value = useMemo(() => ({ user, login, logout, users, addUser }), [user, login, users, addUser]);
+
+  const value = useMemo(() => ({ user, login, logout, users, addUser, updateUser }), [user, login, users, addUser]);
 
   return (
     <AuthContext.Provider value={value}>
