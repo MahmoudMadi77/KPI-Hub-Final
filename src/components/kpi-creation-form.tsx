@@ -17,15 +17,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "./ui/select";
 import { users } from "@/lib/data";
 import { useState } from "react";
+import { Checkbox } from "./ui/checkbox";
+import { ScrollArea } from "./ui/scroll-area";
 
 const formSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long."),
@@ -103,32 +98,49 @@ export function KpiCreationForm() {
          <FormField
           control={form.control}
           name="assignedTo"
-          render={({ field }) => (
+          render={() => (
             <FormItem>
-              <FormLabel>Assign To</FormLabel>
-               <Controller
-                control={form.control}
-                name="assignedTo"
-                render={({ field: { onChange, value, ...restField } }) => (
-                <Select onValueChange={(val) => onChange([val])} value={value?.[0]}>
-                    <FormControl>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Select a faculty member to assign" />
-                    </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                    {facultyMembers.map(user => (
-                        <SelectItem key={user.id} value={user.id}>
+              <div className="mb-4">
+                <FormLabel>Assign To</FormLabel>
+                <FormDescription>
+                  Select the faculty members this KPI applies to.
+                </FormDescription>
+              </div>
+              <ScrollArea className="h-40 w-full rounded-md border p-4">
+                {facultyMembers.map((user) => (
+                  <FormField
+                    key={user.id}
+                    control={form.control}
+                    name="assignedTo"
+                    render={({ field }) => {
+                      return (
+                        <FormItem
+                          key={user.id}
+                          className="flex flex-row items-start space-x-3 space-y-0"
+                        >
+                          <FormControl>
+                            <Checkbox
+                              checked={field.value?.includes(user.id)}
+                              onCheckedChange={(checked) => {
+                                return checked
+                                  ? field.onChange([...field.value, user.id])
+                                  : field.onChange(
+                                      field.value?.filter(
+                                        (value) => value !== user.id
+                                      )
+                                    )
+                              }}
+                            />
+                          </FormControl>
+                          <FormLabel className="font-normal">
                             {user.name}
-                        </SelectItem>
-                    ))}
-                    </SelectContent>
-                </Select>
-                )}
-               />
-              <FormDescription>
-                Select the faculty member this KPI applies to. Multi-select will be supported in a future version.
-              </FormDescription>
+                          </FormLabel>
+                        </FormItem>
+                      )
+                    }}
+                  />
+                ))}
+              </ScrollArea>
               <FormMessage />
             </FormItem>
           )}

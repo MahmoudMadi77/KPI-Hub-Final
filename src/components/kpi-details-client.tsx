@@ -7,6 +7,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { KpiActions } from "./kpi-actions";
 import { CommentThread } from "./comment-thread";
 import { useAuth } from "@/hooks/use-auth";
+import { Button } from "./ui/button";
+import { Pencil } from "lucide-react";
+import Link from "next/link";
 
 interface KpiDetailsClientProps {
   initialKpi: KPI;
@@ -37,11 +40,25 @@ export function KpiDetailsClient({ initialKpi }: KpiDetailsClientProps) {
     });
   }
 
+  const canEditKpi = user && (user.role === 'admin' || user.role === 'super-admin');
+
   return (
     <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle className="text-3xl font-bold">{kpi.title}</CardTitle>
-        <CardDescription>{kpi.description}</CardDescription>
+        <div className="flex justify-between items-start">
+            <div>
+                <CardTitle className="text-3xl font-bold">{kpi.title}</CardTitle>
+                <CardDescription>{kpi.description}</CardDescription>
+            </div>
+            {canEditKpi && (
+                <Link href={`/dashboard/kpi/${kpi.id}/edit`} passHref>
+                    <Button variant="outline" size="sm">
+                        <Pencil className="mr-2 h-4 w-4" />
+                        Edit KPI
+                    </Button>
+                </Link>
+            )}
+        </div>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="submission" className="w-full">
