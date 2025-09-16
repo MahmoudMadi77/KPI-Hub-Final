@@ -6,7 +6,7 @@ import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
-import { Download, Upload } from "lucide-react";
+import { Download, Upload, X, Paperclip } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
@@ -20,8 +20,21 @@ interface KpiActionsProps {
 export function KpiActions({ report, onReportUpdate, kpiTemplateUrl }: KpiActionsProps) {
     const [progressText, setProgressText] = useState(report?.progressText || '');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [completedReportFile, setCompletedReportFile] = useState<File | null>(null);
+    const [supportingDocs, setSupportingDocs] = useState<File[]>([]);
     const { toast } = useToast();
     const { user } = useAuth();
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { files } = e.target;
+        if (files) {
+            setSupportingDocs(prev => [...prev, ...Array.from(files)]);
+        }
+    };
+
+    const handleRemoveFile = (index: number) => {
+        setSupportingDocs(prev => prev.filter((_, i) => i !== index));
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -35,8 +48,8 @@ export function KpiActions({ report, onReportUpdate, kpiTemplateUrl }: KpiAction
                 userId: user.id,
                 progressText: progressText,
                 // In a real app, these would be actual URLs from a file upload service
-                reportUrl: '/mock/uploaded-report.pdf', 
-                supportingDocsUrls: ['/mock/supporting-docs.zip', '/mock/another-doc.pdf'],
+                reportUrl: completedReportFile ? `/mock/${completedReportFile.name}` : report?.reportUrl, 
+                supportingDocsUrls: supportingDocs.map(f => `/mock/${f.name}`),
                 submittedAt: new Date().toISOString(),
                 comments: report?.comments || [],
             };
@@ -81,13 +94,38 @@ export function KpiActions({ report, onReportUpdate, kpiTemplateUrl }: KpiAction
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                     <Label htmlFor="completed-report">Upload Completed Report</Label>
-                    <Input id="completed-report" type="file" />
+                    <Input id="completed-report" type="file" onChange={(e) => setCompletedReportFile(e.target.files?.[0] || null)} />
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="supporting-docs">Upload Supporting Documents</Label>
-                    <Input id="supporting-docs" type="file" multiple />
+                    <Input id="supporting-docs" type="file" multiple onChange={handleFileChange} />
                 </div>
             </div>
+            {supportingDocs.length > 0 && (
+                <div className="space-y-3">
+                    <Label>Selected Documents</Label>
+                    <div className="space-y-2">
+                        {supportingDocs.map((file, index) => (
+                            <div key={index} className="flex items-center justify-between p-2 rounded-md bg-background border">
+                                <div className="flex items-center gap-2">
+                                    <Paperclip className="h-4 w-4 text-muted-foreground" />
+                                    <span className="text-sm font-medium truncate">{file.name}</span>
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-6 w-6"
+                                    onClick={() => handleRemoveFile(index)}
+                                >
+                                    <X className="h-4 w-4" />
+                                    <span className="sr-only">Remove file</span>
+                                </Button>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
              <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? 'Submitting...' : 'Submit Progress'}
                 {!isSubmitting && <Upload className="ml-2 h-4 w-4" />}
