@@ -19,7 +19,7 @@ export type Report = {
   userId: string;
   progressText: string;
   reportUrl?: string;
-  supportingDocsUrl?: string;
+  supportingDocsUrls?: string[];
   submittedAt: string;
   comments: Comment[];
 };

@@ -36,7 +36,7 @@ export const kpis: KPI[] = [
         userId: 'user-1',
         progressText: "Have submitted the report with 2 published papers. One is still under review, and I've attached the draft.",
         reportUrl: '/uploads/user-1-q1-report.pdf',
-        supportingDocsUrl: '/uploads/user-1-q1-docs.zip',
+        supportingDocsUrls: ['/uploads/user-1-q1-docs.zip'],
         submittedAt: '2024-03-28T10:00:00Z',
         comments: [
           {

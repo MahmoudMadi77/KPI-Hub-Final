@@ -36,7 +36,7 @@ export function KpiActions({ report, onReportUpdate, kpiTemplateUrl }: KpiAction
                 progressText: progressText,
                 // In a real app, these would be actual URLs from a file upload service
                 reportUrl: '/mock/uploaded-report.pdf', 
-                supportingDocsUrl: '/mock/supporting-docs.zip',
+                supportingDocsUrls: ['/mock/supporting-docs.zip', '/mock/another-doc.pdf'],
                 submittedAt: new Date().toISOString(),
                 comments: report?.comments || [],
             };
@@ -85,7 +85,7 @@ export function KpiActions({ report, onReportUpdate, kpiTemplateUrl }: KpiAction
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="supporting-docs">Upload Supporting Documents</Label>
-                    <Input id="supporting-docs" type="file" />
+                    <Input id="supporting-docs" type="file" multiple />
                 </div>
             </div>
              <Button type="submit" disabled={isSubmitting}>
