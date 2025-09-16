@@ -82,7 +82,7 @@ export function AppSidebar() {
             (item) =>
               (user && item.roles.includes(user.role)) && (
                 <SidebarMenuItem key={item.label}>
-                  <Link href={item.href} passHref legacyBehavior>
+                  <Link href={item.href}>
                     <SidebarMenuButton isActive={item.active}>
                       {item.icon}
                       <span>{item.label}</span>
