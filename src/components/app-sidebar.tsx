@@ -15,7 +15,7 @@ import { Button } from "./ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FileCode, LayoutDashboard, LogOut, PlusCircle } from "lucide-react";
+import { FileCode, LayoutDashboard, LogOut, PlusCircle, UserPlus } from "lucide-react";
 
 export function AppSidebar() {
   const { user, logout } = useAuth();
@@ -33,13 +33,21 @@ export function AppSidebar() {
       label: "Dashboard",
       icon: <LayoutDashboard />,
       active: pathname === "/dashboard",
+      roles: ["user", "admin", "super-admin"],
     },
     {
       href: "/dashboard/admin/create-kpi",
       label: "Create KPI",
       icon: <PlusCircle />,
       active: pathname === "/dashboard/admin/create-kpi",
-      adminOnly: true,
+      roles: ["admin", "super-admin"],
+    },
+    {
+      href: "/dashboard/admin/create-user",
+      label: "Create User",
+      icon: <UserPlus />,
+      active: pathname === "/dashboard/admin/create-user",
+      roles: ["super-admin"],
     },
   ];
 
@@ -57,7 +65,7 @@ export function AppSidebar() {
         <SidebarMenu>
           {menuItems.map(
             (item) =>
-              (!item.adminOnly || user?.role === "admin") && (
+              (user && item.roles.includes(user.role)) && (
                 <SidebarMenuItem key={item.label}>
                   <Link href={item.href} passHref legacyBehavior>
                     <SidebarMenuButton isActive={item.active}>

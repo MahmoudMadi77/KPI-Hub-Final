@@ -1,32 +1,45 @@
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useMemo } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useMemo, useCallback } from 'react';
 import { User, Role } from '@/lib/types';
-import { users } from '@/lib/data';
+import { users as initialUsers } from '@/lib/data';
 
 interface AuthContextType {
   user: User | null;
-  login: (userId: string) => void;
+  login: (email: string, password?: string) => Promise<boolean>;
   logout: () => void;
+  users: User[];
+  addUser: (user: Omit<User, 'id'>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [users, setUsers] = useState<User[]>(initialUsers);
 
-  const login = (userId: string) => {
-    const userToLogin = users.find(u => u.id === userId);
+  const login = useCallback(async (email: string, password?: string): Promise<boolean> => {
+    // In a real app, never handle passwords client-side. This is for mock purposes only.
+    const userToLogin = users.find(u => u.email === email && u.password === password);
     if (userToLogin) {
-      setUser(userToLogin);
+      // Don't store password in the user state
+      const { password: _, ...userWithoutPassword } = userToLogin;
+      setUser(userWithoutPassword);
+      return true;
     }
-  };
+    return false;
+  }, [users]);
 
   const logout = () => {
     setUser(null);
   };
 
-  const value = useMemo(() => ({ user, login, logout }), [user]);
+  const addUser = (newUser: Omit<User, 'id'>) => {
+    const userWithId = { ...newUser, id: `user-${Date.now()}` };
+    setUsers(prevUsers => [...prevUsers, userWithId]);
+  };
+
+  const value = useMemo(() => ({ user, login, logout, users, addUser }), [user, login, users, addUser]);
 
   return (
     <AuthContext.Provider value={value}>

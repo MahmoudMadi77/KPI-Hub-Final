@@ -9,15 +9,15 @@ import { headers } from "next/headers";
 // For this mock, we can't use hooks in server components, so we'll filter on client or assume a user.
 // Since we are mocking auth, we'll display a generic dashboard page.
 // The actual filtering will happen on a client component if needed, but for now we will show all.
+// A client component wrapper could be created to fetch the user and filter KPIs.
 
 export default async function DashboardPage() {
-  // A real implementation would fetch the user from the session
+  // A real implementation would fetch the user from the session and filter KPIs:
   // const user = await getSessionUser();
-  // const userKpis = allKpis.filter(kpi => kpi.assignedTo.includes(user.id));
+  // const userKpis = allKpis.filter(kpi => kpi.assignedTo.includes(user.id) || user.role === 'admin' || user.role === 'super-admin');
   
-  // For the purpose of this example, we'll assume we can determine role somehow server-side
-  // A robust solution would use a proper auth library.
-  // Here we'll just show all KPIs for simplicity, as we can't access client-side auth context here.
+  // For the purpose of this example, we show all KPIs.
+  // A client component could use the useAuth hook to get the user and filter.
   
   return (
     <div className="container mx-auto p-4 md:p-6 lg:p-8">
@@ -25,10 +25,11 @@ export default async function DashboardPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">
-            Overview of your Key Performance Indicators.
+            Overview of Key Performance Indicators.
           </p>
         </div>
-        {/* We would normally check user role here */}
+        {/* We would normally check user role here, but for mock, we link directly.
+            The sidebar already handles role-based visibility of this link's equivalent. */}
         <Link href="/dashboard/admin/create-kpi" passHref>
            <Button>
               <PlusCircle className="mr-2 h-4 w-4" />

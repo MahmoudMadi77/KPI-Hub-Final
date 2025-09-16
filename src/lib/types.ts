@@ -1,8 +1,10 @@
-export type Role = 'admin' | 'user';
+export type Role = 'admin' | 'user' | 'super-admin';
 
 export type User = {
   id: string;
   name: string;
+  email: string;
+  password?: string; // Optional for security reasons on client-side
   role: Role;
   avatarUrl: string;
 };

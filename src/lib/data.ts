@@ -2,26 +2,40 @@ import { User, KPI } from './types';
 
 export const users: User[] = [
   {
+    id: 'user-super-admin',
+    name: 'Dr. Super Admin',
+    email: 'super@example.com',
+    password: 'password123',
+    role: 'super-admin',
+    avatarUrl: 'https://picsum.photos/seed/100/100/100',
+  },
+  {
     id: 'user-admin',
     name: 'Dr. Admin',
+    email: 'admin@example.com',
+    password: 'password123',
     role: 'admin',
     avatarUrl: 'https://picsum.photos/seed/101/100/100',
   },
   {
     id: 'user-1',
     name: 'Faculty Member 1',
+    email: 'faculty1@example.com',
+    password: 'password123',
     role: 'user',
     avatarUrl: 'https://picsum.photos/seed/102/100/100',
   },
   {
     id: 'user-2',
     name: 'Faculty Member 2',
+    email: 'faculty2@example.com',
+    password: 'password123',
     role: 'user',
     avatarUrl: 'https://picsum.photos/seed/103/100/100',
   },
 ];
 
-export const kpis: KPI[] = [
+export let kpis: KPI[] = [
   {
     id: 'kpi-1',
     title: 'Q1 Research Publications',
