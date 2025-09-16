@@ -26,6 +26,7 @@ import {
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Role } from "@/lib/types";
+import { Copy, RefreshCw } from "lucide-react";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters long."),
@@ -37,6 +38,7 @@ const formSchema = z.object({
 
 export function UserCreationForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [passwordInputType, setPasswordInputType] = useState<"password" | "text">("password");
   const { toast } = useToast();
   const router = useRouter();
   const { addUser } = useAuth();
@@ -51,6 +53,24 @@ export function UserCreationForm() {
       avatarUrl: "https://picsum.photos/seed/newuser/100/100",
     },
   });
+
+  const handleGeneratePassword = () => {
+    const newPassword = Math.random().toString(36).slice(-10);
+    form.setValue("password", newPassword, { shouldValidate: true });
+    setPasswordInputType("text");
+  };
+
+  const handleCopyPassword = () => {
+    const password = form.getValues("password");
+    if(password) {
+        navigator.clipboard.writeText(password);
+        toast({
+            title: "Copied!",
+            description: "Password copied to clipboard.",
+        })
+    }
+  }
+
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
@@ -73,6 +93,7 @@ export function UserCreationForm() {
       });
       // Optionally redirect or clear form
       form.reset();
+      setPasswordInputType("password");
       // router.push("/dashboard/admin/users"); // Example redirect
     }, 1000);
   }
@@ -112,11 +133,19 @@ export function UserCreationForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Password</FormLabel>
-              <FormControl>
-                <Input type="password" placeholder="••••••••" {...field} />
-              </FormControl>
+              <div className="flex items-center gap-2">
+                <FormControl>
+                  <Input type={passwordInputType} placeholder="••••••••" {...field} onFocus={() => setPasswordInputType("password")} />
+                </FormControl>
+                <Button type="button" variant="ghost" size="icon" onClick={handleGeneratePassword} aria-label="Generate Password">
+                    <RefreshCw className="h-4 w-4" />
+                </Button>
+                 <Button type="button" variant="ghost" size="icon" onClick={handleCopyPassword} aria-label="Copy Password" disabled={!field.value}>
+                    <Copy className="h-4 w-4" />
+                </Button>
+              </div>
               <FormDescription>
-                Must be at least 8 characters long.
+                Must be at least 8 characters long. You can also generate one.
               </FormDescription>
               <FormMessage />
             </FormItem>
