@@ -15,7 +15,7 @@ import { Button } from "./ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FileCode, LayoutDashboard, LogOut, PlusCircle, User, UserPlus } from "lucide-react";
+import { FileCode, LayoutDashboard, LogOut, PlusCircle, User, UserPlus, Users } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -57,6 +57,13 @@ export function AppSidebar() {
       active: pathname === "/dashboard/admin/create-user",
       roles: ["super-admin"],
     },
+    {
+        href: "/dashboard/admin/manage-users",
+        label: "Manage Users",
+        icon: <Users />,
+        active: pathname === "/dashboard/admin/manage-users",
+        roles: ["admin", "super-admin"],
+    }
   ];
 
   return (

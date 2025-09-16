@@ -54,8 +54,6 @@ export function AccountManagementForm() {
     if (!user) return;
     setIsSubmitting(true);
     
-    // In a real app, you would upload the file to a storage service
-    // and get a URL back. Here we'll simulate it with a Data URL.
     const newAvatarUrl = avatarPreview || user.avatarUrl;
 
     setTimeout(() => {

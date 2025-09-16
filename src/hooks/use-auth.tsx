@@ -10,7 +10,8 @@ interface AuthContextType {
   logout: () => void;
   users: User[];
   addUser: (user: Omit<User, 'id'>) => void;
-  updateUser: (userId: string, updates: Partial<Omit<User, 'id' | 'email' | 'password' | 'role'>>) => void;
+  updateUser: (userId: string, updates: Partial<Omit<User, 'id' | 'password'>>) => void;
+  deleteUser: (userId: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -40,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUsers(prevUsers => [...prevUsers, userWithId]);
   };
   
-  const updateUser = (userId: string, updates: Partial<Omit<User, 'id' | 'email' | 'password' | 'role'>>) => {
+  const updateUser = (userId: string, updates: Partial<Omit<User, 'id' | 'password'>>) => {
     // Update the master list of users
     setUsers(prevUsers => 
       prevUsers.map(u => u.id === userId ? { ...u, ...updates } : u)
@@ -51,8 +52,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const deleteUser = (userId: string) => {
+    setUsers(prevUsers => prevUsers.filter(u => u.id !== userId));
+  };
 
-  const value = useMemo(() => ({ user, login, logout, users, addUser, updateUser }), [user, login, users, addUser]);
+
+  const value = useMemo(() => ({ user, login, logout, users, addUser, updateUser, deleteUser }), [user, login, users]);
 
   return (
     <AuthContext.Provider value={value}>
