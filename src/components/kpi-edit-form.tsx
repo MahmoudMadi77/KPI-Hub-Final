@@ -22,6 +22,8 @@ import { useState } from "react";
 import { Checkbox } from "./ui/checkbox";
 import { ScrollArea } from "./ui/scroll-area";
 import { KPI } from "@/lib/types";
+import { Download } from "lucide-react";
+import Link from "next/link";
 
 const formSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long."),
@@ -147,6 +149,30 @@ export function KpiEditForm({ kpi }: KpiEditFormProps) {
                   />
                 ))}
               </ScrollArea>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+         <FormField
+          control={form.control}
+          name="reportTemplate"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Report Template</FormLabel>
+               <div className="flex items-center gap-4">
+                <Link href={kpi.reportTemplateUrl} download className="flex-1">
+                    <Button type="button" variant="outline" className="w-full">
+                        <Download className="mr-2 h-4 w-4" />
+                        Download Current Template
+                    </Button>
+                </Link>
+              </div>
+              <FormControl>
+                <Input type="file" {...form.register('reportTemplate')} />
+              </FormControl>
+              <FormDescription>
+                Upload a new document to replace the current template for this KPI report.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
