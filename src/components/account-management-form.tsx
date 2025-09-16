@@ -19,14 +19,41 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Loader2 } from "lucide-react";
+import { Separator } from "./ui/separator";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters long."),
   avatar: z.any().optional(),
+  currentPassword: z.string().optional(),
+  newPassword: z.string().optional(),
+  confirmPassword: z.string().optional(),
+})
+.refine(data => {
+    if (data.newPassword && !data.currentPassword) {
+        return false;
+    }
+    return true;
+}, {
+    message: "Current password is required to set a new password.",
+    path: ["currentPassword"],
+})
+.refine(data => {
+    if (data.newPassword && data.newPassword.length < 8) {
+        return false;
+    }
+    return true;
+}, {
+    message: "New password must be at least 8 characters long.",
+    path: ["newPassword"],
+})
+.refine(data => data.newPassword === data.confirmPassword, {
+    message: "New passwords do not match.",
+    path: ["confirmPassword"],
 });
 
+
 export function AccountManagementForm() {
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, changePassword } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
   const [avatarPreview, setAvatarPreview] = useState<string | null>(user?.avatarUrl || null);
@@ -36,6 +63,9 @@ export function AccountManagementForm() {
     defaultValues: {
       name: user?.name || "",
       avatar: undefined,
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
     },
   });
 
@@ -50,24 +80,59 @@ export function AccountManagementForm() {
     }
   };
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) return;
     setIsSubmitting(true);
-    
+
+    let profileUpdated = false;
+    let passwordChanged = false;
+
+    // Update profile info if changed
     const newAvatarUrl = avatarPreview || user.avatarUrl;
-
-    setTimeout(() => {
-        updateUser(user.id, {
-            name: values.name,
-            avatarUrl: newAvatarUrl,
-        });
-
-      setIsSubmitting(false);
-      toast({
-        title: "Account Updated",
-        description: "Your profile information has been successfully saved.",
+    if (values.name !== user.name || newAvatarUrl !== user.avatarUrl) {
+      updateUser(user.id, {
+        name: values.name,
+        avatarUrl: newAvatarUrl,
       });
-    }, 1500);
+      profileUpdated = true;
+    }
+
+    // Change password if fields are filled
+    if (values.currentPassword && values.newPassword) {
+        const passwordSuccess = await changePassword(user.id, values.currentPassword, values.newPassword);
+        if (passwordSuccess) {
+            passwordChanged = true;
+        } else {
+            toast({
+                variant: 'destructive',
+                title: "Password Change Failed",
+                description: "Your current password was incorrect.",
+            });
+            setIsSubmitting(false);
+            return;
+        }
+    }
+    
+    setTimeout(() => {
+        setIsSubmitting(false);
+        if(profileUpdated || passwordChanged) {
+            toast({
+                title: "Account Updated",
+                description: "Your account details have been successfully saved.",
+            });
+            form.reset({
+                ...form.getValues(),
+                currentPassword: "",
+                newPassword: "",
+                confirmPassword: "",
+            });
+        } else {
+             toast({
+                title: "No Changes Detected",
+                description: "You haven't made any changes to your account.",
+            });
+        }
+    }, 1000);
   }
 
   if (!user) {
@@ -120,6 +185,60 @@ export function AccountManagementForm() {
             </FormItem>
           )}
         />
+        
+        <Separator />
+
+        <div>
+            <h3 className="text-lg font-medium">Change Password</h3>
+            <p className="text-sm text-muted-foreground">
+                Leave these fields blank to keep your current password.
+            </p>
+        </div>
+
+        <div className="space-y-4">
+             <FormField
+                control={form.control}
+                name="currentPassword"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Current Password</FormLabel>
+                    <FormControl>
+                        <Input type="password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+            <FormField
+                control={form.control}
+                name="newPassword"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>New Password</FormLabel>
+                    <FormControl>
+                        <Input type="password" {...field} />
+                    </FormControl>
+                     <FormDescription>
+                        Must be at least 8 characters long.
+                    </FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+             <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Confirm New Password</FormLabel>
+                    <FormControl>
+                        <Input type="password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+        </div>
         
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? (

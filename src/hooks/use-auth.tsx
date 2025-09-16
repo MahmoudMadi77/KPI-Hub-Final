@@ -12,6 +12,7 @@ interface AuthContextType {
   addUser: (user: Omit<User, 'id'>) => void;
   updateUser: (userId: string, updates: Partial<Omit<User, 'id' | 'password'>>) => void;
   deleteUser: (userId: string) => void;
+  changePassword: (userId: string, currentPassword?: string, newPassword?: string) => Promise<boolean>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -56,8 +57,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUsers(prevUsers => prevUsers.filter(u => u.id !== userId));
   };
 
+  const changePassword = useCallback(async (userId: string, currentPassword?: string, newPassword?: string): Promise<boolean> => {
+    if (!currentPassword || !newPassword) return false;
 
-  const value = useMemo(() => ({ user, login, logout, users, addUser, updateUser, deleteUser }), [user, login, users]);
+    const userToUpdate = users.find(u => u.id === userId);
+    if (userToUpdate && userToUpdate.password === currentPassword) {
+        setUsers(prevUsers =>
+            prevUsers.map(u => u.id === userId ? { ...u, password: newPassword } : u)
+        );
+        return true;
+    }
+    return false;
+  }, [users]);
+
+
+  const value = useMemo(() => ({ user, login, logout, users, addUser, updateUser, deleteUser, changePassword }), [user, login, users, changePassword]);
 
   return (
     <AuthContext.Provider value={value}>
