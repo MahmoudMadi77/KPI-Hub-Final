@@ -15,7 +15,7 @@ import { Button } from "./ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FileCode, LayoutDashboard, LogOut, PlusCircle, User, UserPlus, Users } from "lucide-react";
+import { LayoutDashboard, LogOut, PlusCircle, User, UserPlus, Users } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +24,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
+import { CciLogo } from "./icons/cci-logo";
 
 export function AppSidebar() {
   const { user, logout } = useAuth();
@@ -71,7 +72,7 @@ export function AppSidebar() {
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-            <FileCode className="h-5 w-5" />
+            <CciLogo className="h-5 w-5" />
           </div>
           <span className="text-lg font-semibold text-sidebar-primary">KPI Hub</span>
         </div>
